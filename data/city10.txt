@@ -1,0 +1,2 @@
+city: Indore
+temperature : 34

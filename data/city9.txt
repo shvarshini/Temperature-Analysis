@@ -1,0 +1,2 @@
+city: Kohima
+temperature : 21

@@ -1,0 +1,2 @@
+city: Mumbai
+temperature : 33

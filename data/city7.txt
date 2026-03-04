@@ -1,0 +1,2 @@
+city: Jaipur
+temperature : 34
