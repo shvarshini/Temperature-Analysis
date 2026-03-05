@@ -39,3 +39,19 @@ public class TemperatureAnalysis {
 
     }
 }
+
+/**
+ *  Read the files -> list of files -> Read -> data ->
+ *  Reader ->
+ *
+ *  Evaluate Temp based on read file -> data -> calucate(data) -> result Produce
+ *
+ *
+ * S -> single responsibiilty
+ *
+ * Open to extension / Closed for Modification
+ *
+ * L iskove pricinclipe of inversion ->
+ *
+ */
+/
