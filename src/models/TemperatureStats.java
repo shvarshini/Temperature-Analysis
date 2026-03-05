@@ -1,4 +1,3 @@
 package models;
 
-public class TempratureStats {
-}
+public record TemperatureStats(String cityName, double temp){}

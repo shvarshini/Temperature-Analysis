@@ -1,57 +1,42 @@
-import Strategy.ParallelApproach;
-import Strategy.ProducerConsumer;
-import Strategy.SerializedApproach;
-import Strategy.StreamApproach;
+import executor.Executor;
+import executor.ExecutorFactory;
+import models.ExecutorResult;
+import models.ExecutorStrategy;
+import models.ReaderStrategy;
+import models.TemperatureStats;
+import reader.Reader;
+import reader.ReaderFactory;
 
-import java.io.IOException;
-import java.util.concurrent.ExecutionException;
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
-public class TemperatureAnalysis {
-    static void main() throws IOException, ExecutionException, InterruptedException {
+void main() {
 
-        // method1 serial way
-        SerializedApproach serializedApproach =new SerializedApproach();
-        serializedApproach.executeSerialCalculation();
-        System.out.println(serializedApproach.getMeanTemperature());
-        System.out.println(serializedApproach.getMinTemperature());
-        System.out.println(serializedApproach.getMaxTemperature());
+    
+    File folder = new File("data");
+    File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
+    Arrays.sort(files);
+    List<String> filePaths = Arrays.stream(files).map(File::getPath).toList();
 
-        // method2 parallelapproach
-        ParallelApproach parallelApproach = new ParallelApproach();
-        parallelApproach.executeParallelApproach();
-        System.out.println(parallelApproach.getMeanTemperatureParallelApproach());
-        System.out.println(parallelApproach.getMinTemperatureParallelApproach());
-        System.out.println(parallelApproach.getMaxTemperatureParallelApproach());
+    ReaderStrategy readerStrategy = ReaderStrategy.MEMORY_MAPPED;
+    ExecutorStrategy executorStrategy = ExecutorStrategy.STREAM;
 
-        // method3 producerconsumer approch
-        ProducerConsumer producerConsumer = new ProducerConsumer();
-        producerConsumer.executeProducerConsumer();
-        System.out.println(producerConsumer.getMeanTemperatureProducerConsumer());
-        System.out.println(producerConsumer.getMinTemperatureProducerConsumer());
-        System.out.println(producerConsumer.getMaxTemperatureProducerConsumer());
+    Reader reader = new ReaderFactory().getReader(readerStrategy);
+    long readStart = System.currentTimeMillis();
+    List<List<TemperatureStats>> data = reader.ReadFile(filePaths);
+    long readTime = System.currentTimeMillis() - readStart;
 
-        // method4 stream approach
-        StreamApproach streamApproach = new StreamApproach();
-        streamApproach.executeStreamApproach();
-        System.out.println(streamApproach.getMeanTemperatureStreamApproach());
-        System.out.println(streamApproach.getMinTemperatureStreamApproach());
-        System.out.println(streamApproach.getMaxTemperatureStreamApproach());
+    Executor executor = new ExecutorFactory().getExecutor(executorStrategy);
+    long execStart = System.currentTimeMillis();
+    Map<String, ExecutorResult> results = executor.execute(data);
+    long execTime = System.currentTimeMillis() - execStart;
 
-    }
+    System.out.println("Reader: " + readerStrategy + " | Executor: " + executorStrategy);
+    System.out.println("Read time: " + readTime + " ms | Exec time: " + execTime + " ms");
+    System.out.println();
+    results.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .forEach(e -> System.out.printf("%-12s → %s%n", e.getKey(), e.getValue()));
 }
-
-/**
- *  Read the files -> list of files -> Read -> data ->
- *  Reader ->
- *
- *  Evaluate Temp based on read file -> data -> calucate(data) -> result Produce
- *
- *
- * S -> single responsibiilty
- *
- * Open to extension / Closed for Modification
- *
- * L iskove pricinclipe of inversion ->
- *
- */
-/

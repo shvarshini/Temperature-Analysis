@@ -1,4 +1,7 @@
 package models;
 
-public class ReaderStrategy {
+public enum ReaderStrategy {
+    LINEAR,
+    PARALLEL,
+    MEMORY_MAPPED,
 }
